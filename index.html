@@ -1,0 +1,2608 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080908">
+<title>GEARWA : ANOMALY ARCHIVE</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* =================================
+   01. SYSTEM VARIABLES
+================================= */
+
+:root {
+  --bg: #080908;
+  --panel: #0d100d;
+  --panel-hover: #151a13;
+  --green: #9bd6a0;
+  --green-dark: #557e59;
+  --gold: #d8b66a;
+  --gold-dim: #62552d;
+  --white: #f2f2ec;
+  --gray: #858b84;
+  --line: rgba(216,182,106,.3);
+  --font-pixel: 'Silkscreen', monospace;
+  --font-logo: 'Press Start 2P', monospace;
+}
+
+/* =================================
+   02. RESET
+================================= */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--gold-dim) var(--bg);
+  scrollbar-width: thin;
+}
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'KoPubWorld돋움', 'Malgun Gothic', sans-serif;
+  font-size: 13px;
+  line-height: 1.85;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+button, a {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* =================================
+   03. BACKGROUND GRID
+================================= */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(216,182,106,.075) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(216,182,106,.075) 1px,
+      transparent 1px
+    );
+
+  background-size: 32px 32px;
+}
+
+/* =================================
+   04. PARTICLE SYSTEM
+================================= */
+
+#particle-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--gold);
+  border-radius: 50%;
+  box-shadow:
+    0 0 5px var(--gold),
+    0 0 12px rgba(216,182,106,.6);
+
+  animation: firefly var(--duration) ease-in-out infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+
+@keyframes firefly {
+  0%, 100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: .8;
+  }
+  50% {
+    opacity: 1;
+    transform: translate(var(--move-x), var(--move-y));
+  }
+  75% {
+    opacity: .5;
+  }
+}
+
+/* =================================
+   05. MOUSE TARGET
+================================= */
+
+#target-box {
+  position: fixed;
+  width: 38px;
+  height: 38px;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(216,182,106,.8);
+  transition:
+    width .15s ease,
+    height .15s ease,
+    border-color .15s ease;
+  mix-blend-mode: screen;
+}
+
+#target-box::before,
+#target-box::after {
+  content: "";
+  position: absolute;
+  background: var(--green);
+}
+
+#target-box::before {
+  width: 1px;
+  height: 10px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+
+#target-box::after {
+  height: 1px;
+  width: 10px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+
+#target-box.active {
+  width: 52px;
+  height: 52px;
+  border-color: var(--green);
+}
+
+/* =================================
+   06. SYSTEM LAYOUT
+================================= */
+
+#particle-layer,
+#target-box,
+#app {
+  isolation: isolate;
+}
+
+#app {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+}
+
+.page {
+  display: none;
+  width: 100%;
+  min-height: 100vh;
+  animation: pageIn .45s ease both;
+}
+
+.page.active {
+  display: block;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.container {
+  width: min(1080px, 90%);
+  margin: 0 auto;
+}
+
+.section {
+  padding: 65px 0;
+  scroll-margin-top: 85px;
+}
+
+/* =================================
+   07. LOGO
+================================= */
+
+.logo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+}
+
+.logo-en {
+  color: var(--gold);
+  font-family: var(--font-logo);
+  font-size: clamp(12px, 2.2vw, 20px);
+  letter-spacing: 2px;
+  line-height: 1.8;
+}
+
+.logo-sub {
+  color: var(--green);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.logo-ko {
+  color: var(--white);
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+/* =================================
+   08. HEADER
+================================= */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(8,9,8,.95);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+
+.header-inner {
+  width: min(1080px, 90%);
+  min-height: 65px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.header-logo {
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+}
+
+.header-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.header-nav button {
+  color: var(--gray);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px 10px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  transition: .2s;
+}
+
+.header-nav button:hover {
+  color: var(--green);
+  border-color: var(--green-dark);
+}
+
+/* =================================
+   09. PANELS
+================================= */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 24px;
+  position: relative;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: -1px;
+  left: -1px;
+  background: var(--gold);
+}
+
+.panel-title {
+  color: var(--green);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  margin-bottom: 18px;
+  letter-spacing: 1px;
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.muted {
+  color: var(--gray);
+  font-size: 11px;
+}
+
+.highlight {
+  color: var(--green);
+}
+
+.white {
+  color: var(--white);
+}
+
+.gold {
+  color: var(--gold);
+}
+
+/* =================================
+   10. BUTTONS
+================================= */
+
+.system-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border: 1px solid var(--green-dark);
+  color: var(--green);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: .5px;
+  transition: .2s;
+  text-align: center;
+}
+
+.system-button:hover {
+  background: var(--green);
+  color: var(--bg);
+  border-color: var(--green);
+  box-shadow: 0 0 15px rgba(155,214,160,.15);
+}
+
+.system-button.gold-button {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+
+.system-button.gold-button:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.system-button:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+  border-style: dashed;
+}
+
+/* =================================
+   11. SECTION NAVIGATION
+================================= */
+
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0;
+}
+
+.section-nav button {
+  background: transparent;
+  color: var(--gray);
+  border: 1px solid #343a31;
+  padding: 8px 12px;
+  font-size: 11px;
+  transition: .2s;
+}
+
+.section-nav button:hover {
+  color: var(--green);
+  border-color: var(--green-dark);
+}
+
+/* =================================
+   12. DIVIDERS
+================================= */
+
+.system-line {
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+  margin: 22px 0;
+}
+
+.system-label {
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* =================================
+   13. FOOTER
+================================= */
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding: 35px 0;
+  margin-top: 50px;
+  text-align: center;
+}
+
+.footer-info {
+  color: var(--gray);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  line-height: 2.4;
+}
+
+/* =================================
+   14. LOADING
+================================= */
+
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--green);
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+#loading-screen.show {
+  display: flex;
+}
+
+.loading-text {
+  animation: loadingPulse 1s infinite alternate;
+}
+
+@keyframes loadingPulse {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
+
+/* =================================
+   15. RESPONSIVE
+================================= */
+
+@media (max-width: 700px) {
+  body {
+    font-size: 12px;
+  }
+
+  .container {
+    width: 92%;
+  }
+
+  .section {
+    padding: 42px 0;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    justify-content: center;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .header-nav {
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .header-nav button {
+    padding: 6px;
+    font-size: 8px;
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .system-button {
+    width: 100%;
+    font-size: 9px;
+  }
+
+  #target-box {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* EPISODE RECORDS */
+
+.episode-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(216,182,106,.16);
+}
+
+.episode-item:last-of-type {
+  border-bottom: none;
+}
+
+.episode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.episode-info .gold {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+}
+
+.episode-item .system-button {
+  min-width: 90px;
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+
+@media(max-width:500px) {
+  .episode-item {
+    gap: 8px;
+  }
+
+  .episode-info {
+    font-size: 11px;
+  }
+
+  .episode-item .system-button {
+    min-width: 65px;
+    width: auto;
+    font-size: 8px;
+    padding: 5px 8px;
+  }
+}
+
+  
+/* =================================
+   16. BANNER DOWNLOAD
+================================= */
+
+.banner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.banner-preview {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  background: #080908;
+  border: 1px solid var(--gold-dim);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.banner-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.banner-description {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.banner-description h3,
+.extra-content h3,
+.edition-card h3 {
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.banner-description .system-button {
+  margin-top: 10px;
+}
+
+/* =================================
+   17. PERSONNEL
+================================= */
+
+.personnel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.personnel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(216,182,106,.13);
+}
+
+.personnel-row span {
+  color: var(--gray);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+}
+
+.personnel-row strong {
+  color: var(--white);
+  font-weight: 500;
+  text-align: right;
+}
+
+.support-card {
+  padding: 15px;
+  border-left: 2px solid var(--green-dark);
+  background: #101410;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.support-role {
+  color: var(--gold);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+}
+
+.support-task {
+  color: var(--gray);
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  line-height: 2;
+}
+
+.support-name {
+  color: var(--white);
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+/* =================================
+   18. EXTRA CONTENT
+================================= */
+
+.extra-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 15px 0;
+}
+
+.extra-number {
+  color: var(--gold);
+  font-family: var(--font-logo);
+  font-size: 18px;
+  min-width: 35px;
+  padding-top: 3px;
+}
+
+.extra-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+}
+
+.extra-content .system-button {
+  margin-top: 8px;
+}
+
+/* =================================
+   19. PRINTED EDITION
+================================= */
+
+.edition-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edition-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.edition-heading > span:first-child {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+}
+
+.edition-card h3 {
+  margin-bottom: 8px;
+}
+
+.edition-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(216,182,106,.13);
+}
+
+.edition-row span {
+  color: var(--gray);
+  flex-shrink: 0;
+}
+
+.edition-row strong {
+  color: var(--white);
+  font-weight: 400;
+  text-align: right;
+}
+
+/* =================================
+   20. CONTACT & NOTICE
+================================= */
+
+.notice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contact-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(216,182,106,.13);
+}
+
+.contact-row span {
+  color: var(--gray);
+  flex-shrink: 0;
+}
+
+.contact-row strong,
+.contact-row a {
+  text-align: right;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.notice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--white);
+  font-size: 12px;
+  line-height: 2;
+}
+
+.notice-text p {
+  padding-left: 3px;
+}
+
+/* =================================
+   21. INFORMATION RESPONSIVE
+================================= */
+
+@media(max-width:700px) {
+
+  .banner-card {
+    gap: 13px;
+  }
+
+  .banner-preview {
+    aspect-ratio: 2 / 1;
+  }
+
+  .personnel-row {
+    align-items: flex-start;
+  }
+
+  .personnel-row span {
+    max-width: 55%;
+    line-height: 1.8;
+  }
+
+  .extra-card {
+    gap: 12px;
+  }
+
+  .extra-number {
+    font-size: 14px;
+    min-width: 28px;
+  }
+
+  .edition-row {
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .edition-row strong {
+    max-width: 70%;
+  }
+
+  .contact-row {
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+
+  .contact-row strong,
+  .contact-row a {
+    max-width: 75%;
+  }
+}
+
+  
+</style>
+</head>
+
+
+
+<body>
+
+<!-- =================================
+     SYSTEM EFFECTS
+================================= -->
+
+<div id="particle-layer"></div>
+<div id="target-box"></div>
+
+<div id="loading-screen">
+  <span class="loading-text">LOADING</span>
+</div>
+
+<main id="app">
+
+<!-- =================================
+     PAGE 00 : START
+================================= -->
+
+<section id="page-home" class="page active">
+
+  <div class="container" style="
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+  ">
+
+    <div class="logo-area" style="margin-bottom:65px;">
+
+      <div class="logo-en">
+        GEARWA
+      </div>
+
+      <div class="logo-sub">
+        ANOMALY ARCHIVE
+      </div>
+
+      <div class="logo-ko">
+        기어와 이상 현상 보관소
+      </div>
+
+    </div>
+
+    <div class="eyebrow">
+      INTERNAL DATABASE / ACCESS TERMINAL
+    </div>
+
+    <h1 style="
+      color:var(--white);
+      font-size:clamp(16px,3vw,23px);
+      font-weight:500;
+      line-height:2;
+      margin-bottom:15px;
+    ">
+      기어와 이상 현상 보관소에<br>
+      입사하신 걸 환영합니다, 요원님.
+    </h1>
+
+    <p class="muted" style="margin-bottom:35px;">
+      보관소의 기록과 관련 정보를 열람하실 수 있습니다.
+    </p>
+
+    <div style="
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      width:min(330px,90%);
+    ">
+
+      <button
+        class="system-button"
+        onclick="navigateTo('page-story',1000)">
+        &gt; 소설 읽으러 가기
+      </button>
+
+      <button
+        class="system-button gold-button"
+        onclick="navigateTo('page-info',1000)">
+        &gt; 정보 열람하기
+      </button>
+
+    </div>
+
+    <div style="
+      margin-top:65px;
+      width:min(400px,90%);
+    ">
+
+      <div class="system-line"></div>
+
+      <div class="footer-info">
+        SYSTEM ACCESS : GRANTED<br>
+        ARCHIVE STATUS : ONLINE<br>
+        AUTHORIZED PERSONNEL ONLY
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =================================
+     PAGE 01 : STORY ARCHIVE
+================================= -->
+
+<section id="page-story" class="page">
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div class="header-inner">
+
+      <a href="#" class="header-logo"
+         onclick="navigateTo('page-home',1000);return false;">
+        GEARWA_
+      </a>
+
+      <nav class="header-nav">
+
+        <button onclick="navigateTo('page-home',1000)">
+          HOME
+        </button>
+
+        <button onclick="scrollToSection('part-01')">
+          PART 01
+        </button>
+
+        <button onclick="scrollToSection('part-02')">
+          PART 02
+        </button>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+
+  <div class="container">
+
+    <!-- PAGE INTRO -->
+
+    <section class="section">
+
+      <div class="eyebrow">
+        DATABASE / 01 / STORY ARCHIVE
+      </div>
+
+      <div class="logo-area"
+           style="align-items:flex-start;text-align:left;margin-bottom:30px;">
+
+        <div class="logo-en">
+          STORY ARCHIVE
+        </div>
+
+        <div class="logo-sub">
+          GEARWA : ANOMALY ARCHIVE
+        </div>
+
+      </div>
+
+      <h1 style="
+        color:var(--white);
+        font-size:23px;
+        font-weight:500;
+        margin-bottom:8px;
+      ">
+        소설 열람
+      </h1>
+
+      <p class="muted">
+        보관소에 기록된 이야기들을 열람하실 수 있습니다.
+      </p>
+
+      <div class="section-nav">
+
+        <button onclick="navigateTo('page-home',1000)">
+          ← 홈으로 돌아가기
+        </button>
+
+        <button onclick="scrollToSection('part-01')">
+          1부 읽으러 가기 ↓
+        </button>
+
+        <button onclick="scrollToSection('part-02')">
+          2부 읽으러 가기 ↓
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- PART 01 -->
+
+    <section id="part-01" class="section">
+
+      <div class="eyebrow">
+        RECORD 001 / PART 01
+      </div>
+
+      <div class="panel">
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          flex-wrap:wrap;
+          gap:10px;
+          margin-bottom:20px;
+        ">
+
+          <span class="panel-title"
+                style="margin:0;">
+            PART 01
+          </span>
+
+          <span class="system-label">
+            [ COMPLETE ]
+          </span>
+
+        </div>
+
+        <h2 style="
+          font-size:25px;
+          color:var(--white);
+          font-weight:500;
+          margin-bottom:8px;
+        ">
+          1부
+        </h2>
+
+        <div style="
+          display:flex;
+          flex-wrap:wrap;
+          gap:12px;
+          color:var(--gray);
+          font-family:var(--font-pixel);
+          font-size:9px;
+        ">
+          <span>5 EPISODES</span>
+          <span>2026.02.18</span>
+          <span>~</span>
+          <span>2026.09.07</span>
+        </div>
+
+        <div class="system-line"></div>
+
+        <p style="
+          color:var(--green);
+          font-size:16px;
+          line-height:2;
+          margin-bottom:25px;
+        ">
+          끝맺음은 결코 마지막이 아니었음을-.
+        </p>
+
+        <div class="system-label"
+             style="margin-bottom:15px;">
+          EPISODE RECORDS
+        </div>
+
+
+        <!-- EPISODE 01 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 01</span>
+            <span class="white">
+              어떤 불행에 이유는 있는가
+            </span>
+          </div>
+
+          <a class="system-button"
+             href="https://share.novela.so/file/699577cf89b43bc912e03eec"
+             target="_blank"
+             rel="noopener noreferrer">
+            READ →
+          </a>
+
+        </div>
+
+
+        <!-- EPISODE 02 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 02</span>
+            <span class="white">불면</span>
+          </div>
+
+          <a class="system-button"
+             href="https://share.novela.so/file/69cb7adf3802f1f220c0306b"
+             target="_blank"
+             rel="noopener noreferrer">
+            READ →
+          </a>
+
+        </div>
+
+
+        <!-- EPISODE 03 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 03</span>
+            <span class="white">두 개의 조각</span>
+          </div>
+
+          <a class="system-button"
+             href="https://share.novela.so/file/6a0eb4288df207472f4f066e"
+             target="_blank"
+             rel="noopener noreferrer">
+            READ →
+          </a>
+
+        </div>
+
+
+        <!-- EPISODE 04 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 04</span>
+            <span class="white">어느 날, 갑자기.</span>
+          </div>
+
+          <a class="system-button"
+             href="https://share.novela.so/file/6a26342dd87a5efd45787e50"
+             target="_blank"
+             rel="noopener noreferrer">
+            READ →
+          </a>
+
+        </div>
+
+
+        <!-- EPISODE 05 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 05</span>
+            <span class="white">사라지지 않을 것들을 위해</span>
+          </div>
+
+          <a class="system-button"
+             href="https://share.novela.so/file/6a9429f198fb0147c23a028a"
+             target="_blank"
+             rel="noopener noreferrer">
+            READ →
+          </a>
+
+        </div>
+
+        <div class="system-line"></div>
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          flex-wrap:wrap;
+          gap:8px;
+        ">
+          <span class="muted">RECORD STATUS</span>
+          <span class="highlight">ALL RECORDS VERIFIED</span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- PART 02 -->
+
+    <section id="part-02" class="section">
+
+      <div class="eyebrow">
+        RECORD 002 / PART 02
+      </div>
+
+      <div class="panel">
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          flex-wrap:wrap;
+          gap:10px;
+          margin-bottom:20px;
+        ">
+
+          <span class="panel-title"
+                style="margin:0;">
+            PART 02
+          </span>
+
+          <span class="system-label">
+            [ IN PROGRESS ]
+          </span>
+
+        </div>
+
+        <h2 style="
+          font-size:25px;
+          color:var(--white);
+          font-weight:500;
+          margin-bottom:8px;
+        ">
+          2부
+        </h2>
+
+        <div style="
+          display:flex;
+          flex-wrap:wrap;
+          gap:12px;
+          color:var(--gray);
+          font-family:var(--font-pixel);
+          font-size:9px;
+        ">
+          <span>MAIN 04</span>
+          <span>EXTRA 01</span>
+          <span>2026.10.27 ~ 2027.?.?</span>
+        </div>
+
+        <div class="system-line"></div>
+
+        <p style="
+          color:var(--green);
+          font-size:13px;
+          line-height:2;
+          margin-bottom:25px;
+        ">
+          본편 작성 이후 한 번에 업로드 됩니다.
+        </p>
+
+        <div class="system-label"
+             style="margin-bottom:15px;">
+          EPISODE RECORDS
+        </div>
+
+
+        <!-- EPISODE 01 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 01</span>
+            <span class="white">이미 끝난 이야기 속</span>
+          </div>
+
+          <button class="system-button"
+                  disabled>
+            예정
+          </button>
+
+        </div>
+
+
+        <!-- EPISODE 02 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 02</span>
+            <span class="white">우리가 살아남은 이유</span>
+          </div>
+
+          <button class="system-button"
+                  disabled>
+            예정
+          </button>
+
+        </div>
+
+
+        <!-- EPISODE 03 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 03</span>
+            <span class="white">
+              사라진 당신의 시선 끝에 담긴
+            </span>
+          </div>
+
+          <button class="system-button"
+                  disabled>
+            예정
+          </button>
+
+        </div>
+
+
+        <!-- EPISODE 04 -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. 04</span>
+            <span class="white">
+              마침내 사라지지 않을 우리
+            </span>
+          </div>
+
+          <button class="system-button"
+                  disabled>
+            예정
+          </button>
+
+        </div>
+
+
+        <!-- EXTRA EPISODE -->
+
+        <div class="episode-item">
+
+          <div class="episode-info">
+            <span class="gold">EP. +</span>
+            <span class="white">
+              이상 현상 보관소, 기록을 종료합니다.
+            </span>
+          </div>
+
+          <button class="system-button"
+                  disabled>
+            예정
+          </button>
+
+        </div>
+
+        <div class="system-line"></div>
+
+        <div style="
+          display:flex;
+          justify-content:space-between;
+          flex-wrap:wrap;
+          gap:8px;
+        ">
+          <span class="muted">RECORD STATUS</span>
+          <span class="gold">RECORDING IN PROGRESS</span>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- STORY FOOTER -->
+
+    <footer class="footer">
+
+      <div class="logo-area"
+           style="margin-bottom:25px;">
+
+        <div class="logo-en"
+             style="font-size:12px;">
+          GEARWA
+        </div>
+
+        <div class="logo-sub">
+          ANOMALY ARCHIVE
+        </div>
+
+        <div class="logo-ko">
+          기어와 이상 현상 보관소
+        </div>
+
+      </div>
+
+      <div class="footer-info">
+        ORIGINAL WORLD : 주성지<br>
+        AUTHOR : LR. 리아<br>
+        WITH : 기어와 Clan<br>
+        PROJECT SUPPORT : 우주, 주성지, 우에
+      </div>
+
+      <div class="system-line"></div>
+
+      <p class="muted">
+        END OF STORY DATABASE
+      </p>
+
+    </footer>
+
+  </div>
+
+</section>
+
+
+
+<!-- =================================
+     PAGE 02 : INFORMATION ARCHIVE
+================================= -->
+
+<section id="page-info" class="page">
+
+  <!-- HEADER -->
+
+  <header class="header">
+
+    <div class="header-inner">
+
+      <a href="#"
+         class="header-logo"
+         onclick="navigateTo('page-home',1000);return false;">
+        GEARWA_
+      </a>
+
+      <nav class="header-nav">
+
+        <button onclick="navigateTo('page-home',1000)">
+          HOME
+        </button>
+
+        <button onclick="scrollToSection('banner')">
+          BANNER
+        </button>
+
+        <button onclick="scrollToSection('participants')">
+          PEOPLE
+        </button>
+
+        <button onclick="scrollToSection('extra')">
+          EXTRA
+        </button>
+
+        <button onclick="scrollToSection('edition')">
+          EDITION
+        </button>
+
+        <button onclick="scrollToSection('contact')">
+          CONTACT
+        </button>
+
+      </nav>
+
+    </div>
+
+  </header>
+
+
+  <div class="container">
+
+    <!-- PAGE INTRO -->
+
+    <section class="section">
+
+      <div class="eyebrow">
+        DATABASE / 02 / INFORMATION
+      </div>
+
+      <div class="logo-area"
+           style="align-items:flex-start;text-align:left;margin-bottom:30px;">
+
+        <div class="logo-en">
+          ARCHIVE INFORMATION
+        </div>
+
+        <div class="logo-sub">
+          GEARWA : ANOMALY ARCHIVE
+        </div>
+
+      </div>
+
+      <h1 style="
+        color:var(--white);
+        font-size:23px;
+        font-weight:500;
+        margin-bottom:8px;
+      ">
+        정보 열람
+      </h1>
+
+      <p class="muted">
+        프로젝트와 관련된 자료 및 안내 사항을 열람하실 수 있습니다.
+      </p>
+
+      <div class="section-nav">
+
+        <button onclick="navigateTo('page-home',1000)">
+          ← 홈으로 돌아가기
+        </button>
+
+        <button onclick="scrollToSection('banner')">
+          배너 다운로드 ↓
+        </button>
+
+        <button onclick="scrollToSection('participants')">
+          참여자 목록 ↓
+        </button>
+
+        <button onclick="scrollToSection('extra')">
+          추가 콘텐츠 ↓
+        </button>
+
+        <button onclick="scrollToSection('edition')">
+          소장본 사양 ↓
+        </button>
+
+        <button onclick="scrollToSection('contact')">
+          문의 및 안내 ↓
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         01. BANNER DOWNLOAD
+    ================================== -->
+
+    <section id="banner" class="section">
+
+      <div class="eyebrow">
+        INFORMATION 001 / MEDIA FILES
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-title">
+          BANNER DOWNLOAD
+        </div>
+
+        <h2 style="
+          color:var(--white);
+          font-size:20px;
+          font-weight:500;
+          margin-bottom:8px;
+        ">
+          보관소 배너
+        </h2>
+
+        <p class="muted" style="margin-bottom:25px;">
+          각 기수의 공식 배너 자료를 확인하실 수 있습니다.
+        </p>
+
+
+        <!-- PART 01 BANNER -->
+
+        <div class="banner-card">
+
+          <div class="banner-preview">
+
+            <img
+              src="기어와 이상 현상 보관.png"
+              alt="기어와 이상 현상 보관소 1기 배너"
+              loading="lazy"
+            >
+
+          </div>
+
+          <div class="banner-description">
+
+            <div class="system-label">
+              MEDIA FILE / 001
+            </div>
+
+            <h3>PART 01 / 1기 배너</h3>
+
+            <p class="muted">
+              기어와 이상 현상 보관.png
+            </p>
+
+            <a
+              class="system-button gold-button"
+              href="기어와 이상 현상 보관.png"
+              download="기어와 이상 현상 보관.png">
+              DOWNLOAD ORIGINAL ↓
+            </a>
+
+          </div>
+
+        </div>
+
+
+        <div class="system-line"></div>
+
+
+        <!-- PART 02 BANNER -->
+
+        <div class="banner-card">
+
+          <div class="banner-preview">
+
+            <img
+              src="보관소 2기 보정 최종본.png"
+              alt="기어와 이상 현상 보관소 2기 배너"
+              loading="lazy"
+            >
+
+          </div>
+
+          <div class="banner-description">
+
+            <div class="system-label">
+              MEDIA FILE / 002
+            </div>
+
+            <h3>PART 02 / 2기 배너</h3>
+
+            <p class="muted">
+              보관소 2기 보정 최종본.png
+            </p>
+
+            <a
+              class="system-button gold-button"
+              href="보관소 2기 보정 최종본.png"
+              download="보관소 2기 보정 최종본.png">
+              DOWNLOAD ORIGINAL ↓
+            </a>
+
+          </div>
+
+        </div>
+
+        <div class="system-line"></div>
+
+        <p class="muted">
+          ※ 배너는 원본 파일 기준으로 제공됩니다.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         02. PARTICIPANTS
+    ================================== -->
+
+    <section id="participants" class="section">
+
+      <div class="eyebrow">
+        INFORMATION 002 / PERSONNEL RECORDS
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-title">
+          PARTICIPANTS
+        </div>
+
+        <h2 style="
+          color:var(--white);
+          font-size:20px;
+          font-weight:500;
+          margin-bottom:25px;
+        ">
+          참여자 목록
+        </h2>
+
+
+        <!-- PROJECT INFORMATION -->
+
+        <div class="personnel-group">
+
+          <div class="system-label">
+            [ PROJECT INFORMATION ]
+          </div>
+
+          <div class="personnel-row">
+            <span>ORIGINAL WORLD</span>
+            <strong>주성지</strong>
+          </div>
+
+          <div class="personnel-row">
+            <span>AUTHOR</span>
+            <strong>LR. 리아</strong>
+          </div>
+
+          <div class="personnel-row">
+            <span>WITH</span>
+            <strong>기어와 Clan</strong>
+          </div>
+
+        </div>
+
+
+        <div class="system-line"></div>
+
+
+        <!-- PROJECT SUPPORT -->
+
+        <div class="personnel-group">
+
+          <div class="system-label">
+            [ PROJECT SUPPORT ]
+          </div>
+
+
+          <div class="support-card">
+
+            <div class="support-role">
+              PART 01
+            </div>
+
+            <div class="support-task">
+              TEXT REVIEW
+            </div>
+
+            <div class="support-name">
+              우주
+            </div>
+
+          </div>
+
+
+          <div class="support-card">
+
+            <div class="support-role">
+              PART 02
+            </div>
+
+            <div class="support-task">
+              WORLD DESIGN ASSISTANCE<br>
+              TEXT REVIEW
+            </div>
+
+            <div class="support-name">
+              세르하
+            </div>
+
+          </div>
+
+
+          <div class="support-card">
+
+            <div class="support-role">
+              PART 02
+            </div>
+
+            <div class="support-task">
+              PRODUCTION SUPPORT
+            </div>
+
+            <div class="support-name">
+              우에
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         03. EXTRA CONTENT
+    ================================== -->
+
+    <section id="extra" class="section">
+
+      <div class="eyebrow">
+        INFORMATION 003 / ADDITIONAL DATA
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-title">
+          EXTRA CONTENT
+        </div>
+
+        <h2 style="
+          color:var(--white);
+          font-size:20px;
+          font-weight:500;
+          margin-bottom:25px;
+        ">
+          추가 콘텐츠
+        </h2>
+
+
+        <!-- PLAYLIST -->
+
+        <div class="extra-card">
+
+          <div class="extra-number">
+            01
+          </div>
+
+          <div class="extra-content">
+
+            <div class="system-label">
+              AUDIO / YOUTUBE
+            </div>
+
+            <h3>
+              이상 현상 보관소 Playlist
+            </h3>
+
+            <p class="muted">
+              보관소와 함께하는 음악 목록입니다.
+            </p>
+
+            <a
+              class="system-button"
+              href="https://www.youtube.com/playlist?list=PLTkGYrQQMWTpmOnlmnRVzM3chQjjNXL0c&si=HJZXii7SfGZdpQkL"
+              target="_blank"
+              rel="noopener noreferrer">
+              OPEN PLAYLIST →
+            </a>
+
+          </div>
+
+        </div>
+
+
+        <div class="system-line"></div>
+
+
+        <!-- WALLPAPER -->
+
+        <div class="extra-card">
+
+          <div class="extra-number">
+            02
+          </div>
+
+          <div class="extra-content">
+
+            <div class="system-label">
+              IMAGE / GOOGLE DRIVE
+            </div>
+
+            <h3>
+              이상 현상 보관소 배경화면
+            </h3>
+
+            <p class="muted">
+              보관소 관련 배경화면 자료를 확인하실 수 있습니다.
+            </p>
+
+            <a
+              class="system-button"
+              href="https://drive.google.com/drive/folders/1Biw54pB_uUoU1J-9CAp7RMXCLeARqQVq?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer">
+              OPEN DRIVE →
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         04. PRINTED EDITION
+    ================================== -->
+
+    <section id="edition" class="section">
+
+      <div class="eyebrow">
+        INFORMATION 004 / PHYSICAL ARCHIVE
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-title">
+          PRINTED EDITION
+        </div>
+
+        <h2 style="
+          color:var(--white);
+          font-size:20px;
+          font-weight:500;
+          margin-bottom:12px;
+        ">
+          소장본 사양
+        </h2>
+
+        <div style="
+          border:1px solid var(--gold-dim);
+          padding:13px;
+          margin-bottom:28px;
+        ">
+          <div class="system-label">
+            NOTICE
+          </div>
+
+          <p class="muted" style="margin-top:5px;">
+            수익을 내지 않으며, 현재 판매 중이지 않습니다.
+          </p>
+        </div>
+
+
+        <!-- PART 01 EDITION -->
+
+        <div class="edition-card">
+
+          <div class="edition-heading">
+
+            <span class="gold">PART 01</span>
+
+            <span class="system-label">
+              PRINTED / COMPLETE
+            </span>
+
+          </div>
+
+          <h3>1부 소장본</h3>
+
+          <div class="edition-row">
+            <span>크기</span>
+            <strong>B6</strong>
+          </div>
+
+          <div class="edition-row">
+            <span>표지</span>
+            <strong>휘라레지 / 벨벳 코팅 / 날개 O</strong>
+          </div>
+
+          <div class="edition-row">
+            <span>내지</span>
+            <strong>미색지 / 80g / 157p</strong>
+          </div>
+
+          <div class="edition-row">
+            <span>재인쇄 여부</span>
+            <strong class="highlight">있음</strong>
+          </div>
+
+        </div>
+
+
+        <div class="system-line"></div>
+
+
+        <!-- PART 02 EDITION -->
+
+        <div class="edition-card">
+
+          <div class="edition-heading">
+
+            <span class="gold">PART 02</span>
+
+            <span class="system-label">
+              NOT PRODUCED
+            </span>
+
+          </div>
+
+          <h3>2부 소장본</h3>
+
+          <div class="edition-row">
+            <span>크기</span>
+            <strong>B6</strong>
+          </div>
+
+          <div class="edition-row">
+            <span>표지</span>
+            <strong>미정 / 미정 / 날개 O</strong>
+          </div>
+
+          <div class="edition-row">
+            <span>내지</span>
+            <strong>미색지 / 80g / 미정</strong>
+          </div>
+
+          <div class="edition-row">
+            <span>재인쇄 여부</span>
+            <strong class="gold">
+              아직 제작되지 않은 소장본입니다.
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================
+         05. CONTACT & NOTICE
+    ================================== -->
+
+    <section id="contact" class="section">
+
+      <div class="eyebrow">
+        INFORMATION 005 / CONTACT & POLICY
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-title">
+          CONTACT & NOTICE
+        </div>
+
+        <h2 style="
+          color:var(--white);
+          font-size:20px;
+          font-weight:500;
+          margin-bottom:25px;
+        ">
+          문의 및 안내
+        </h2>
+
+
+        <!-- CONTACT -->
+
+        <div class="notice-group">
+
+          <div class="system-label">
+            [ CONTACT ]
+          </div>
+
+          <div class="contact-row">
+
+            <span>이메일</span>
+
+            <a href="mailto:77555412ria@gmail.com"
+               class="highlight">
+              77555412ria@gmail.com ↗
+            </a>
+
+          </div>
+
+          <div class="contact-row">
+
+            <span>담당</span>
+
+            <strong>
+              기어와 Clan 소속 LR. 리아
+            </strong>
+
+          </div>
+
+          <div class="contact-row">
+
+            <span>인게임</span>
+
+            <strong>
+              힐받아
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="system-line"></div>
+
+
+        <!-- COPYRIGHT -->
+
+        <div class="notice-group">
+
+          <div class="system-label">
+            [ COPYRIGHT ]
+          </div>
+
+          <div class="contact-row">
+            <span>세계관</span>
+            <strong>주성지</strong>
+          </div>
+
+          <div class="contact-row">
+            <span>소설</span>
+            <strong>LR. 리아</strong>
+          </div>
+
+          <div class="contact-row">
+            <span>배너 및 로고</span>
+            <strong>LR. 리아</strong>
+          </div>
+
+        </div>
+
+
+        <div class="system-line"></div>
+
+
+        <!-- NOTICE -->
+
+        <div class="notice-group">
+
+          <div class="system-label">
+            [ PROJECT NOTICE ]
+          </div>
+
+          <div class="notice-text">
+
+            <p>
+              01. 본 프로젝트는 좀비고등학교 기어와 클랜에서 진행된 프로젝트입니다.
+            </p>
+
+            <p>
+              02. 모든 인물은 실존 인물의 닉네임이기에 원작자(주성지, LR. 리아) 혹은 본인의 허가 없는 2차 창작을 금지합니다.
+            </p>
+
+          </div>
+
+        </div>
+
+        <div class="system-line"></div>
+
+        <div class="system-label">
+          END OF INFORMATION DATABASE
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- INFORMATION FOOTER -->
+
+    <footer class="footer">
+
+      <div class="logo-area"
+           style="margin-bottom:25px;">
+
+        <div class="logo-en">
+          GEARWA
+        </div>
+
+        <div class="logo-sub">
+          ANOMALY ARCHIVE
+        </div>
+
+        <div class="logo-ko">
+          기어와 이상 현상 보관소
+        </div>
+
+      </div>
+
+      <div class="footer-info">
+        INTERNAL DATABASE<br>
+        ALL RECORDS RESERVED
+      </div>
+
+      <div class="system-line"></div>
+
+      <p class="muted">
+        GEARWA : ANOMALY ARCHIVE
+      </p>
+
+    </footer>
+
+  </div>
+
+</section>
+</main>
+
+
+  
+<script>
+/* =========================================
+   01. 페이지 이동 및 로딩
+========================================= */
+
+let pageTimer = null;
+
+function showLoading() {
+  const loading = document.getElementById("loading-screen");
+
+  if (loading) {
+    loading.style.display = "flex";
+    loading.style.opacity = "1";
+  }
+}
+
+function hideLoading() {
+  const loading = document.getElementById("loading-screen");
+
+  if (loading) {
+    loading.style.opacity = "0";
+
+    setTimeout(() => {
+      loading.style.display = "none";
+    }, 200);
+  }
+}
+
+function navigateTo(pageId, duration = 1000) {
+  const targetPage = document.getElementById(pageId);
+
+  if (!targetPage) return;
+
+  if (pageTimer) {
+    clearTimeout(pageTimer);
+  }
+
+  showLoading();
+
+  pageTimer = setTimeout(() => {
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active");
+    });
+
+    targetPage.classList.add("active");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "instant"
+    });
+
+    hideLoading();
+    pageTimer = null;
+  }, duration);
+}
+
+
+/* =========================================
+   02. 페이지 내부 섹션 이동
+========================================= */
+
+function scrollToSection(sectionId) {
+  const section = document.getElementById(sectionId);
+
+  if (!section) return;
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+
+/* =========================================
+   03. 금빛 반딧불 파티클
+========================================= */
+
+function createParticles() {
+  const layer = document.getElementById("particle-layer");
+
+  if (!layer) return;
+
+  layer.innerHTML = "";
+
+  const particleCount = 38;
+
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement("span");
+
+    const size = Math.random() * 2.5 + 1.5;
+    const duration = Math.random() * 12 + 9;
+    const delay = Math.random() * -20;
+
+    const moveX = (Math.random() - 0.5) * 180;
+    const moveY = (Math.random() - 0.5) * 180;
+
+    particle.style.cssText = `
+      position: absolute;
+      display: block;
+      width: ${size}px;
+      height: ${size}px;
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      border-radius: 50%;
+      background: #d8b66a;
+      box-shadow: 0 0 ${size * 3}px rgba(216,182,106,0.75);
+      opacity: 0;
+      pointer-events: none;
+      --move-x: ${moveX}px;
+      --move-y: ${moveY}px;
+      animation: fireflyFloat ${duration}s ease-in-out ${delay}s infinite;
+    `;
+
+    layer.appendChild(particle);
+  }
+}
+
+
+/* =========================================
+   04. 파티클 움직임 애니메이션
+========================================= */
+
+function createParticleAnimation() {
+  if (document.getElementById("particle-animation-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "particle-animation-style";
+
+  style.textContent = `
+    @keyframes fireflyFloat {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0);
+      }
+
+      25% {
+        opacity: 0.75;
+      }
+
+      50% {
+        opacity: 0.35;
+        transform: translate(var(--move-x), var(--move-y));
+      }
+
+      75% {
+        opacity: 0.8;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(0, 0);
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+
+/* =========================================
+   05. 마우스 추적 조준 박스
+========================================= */
+
+function setupMouseTarget() {
+  const target = document.getElementById("target-box");
+
+  if (!target) return;
+
+  target.style.pointerEvents = "none";
+
+  const isMobile = window.matchMedia("(max-width: 700px)").matches;
+
+  if (isMobile) {
+    target.style.display = "none";
+    return;
+  }
+
+  let mouseX = 0;
+  let mouseY = 0;
+  let frame = null;
+
+  document.addEventListener("mousemove", event => {
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+
+    if (frame) return;
+
+    frame = requestAnimationFrame(() => {
+      target.style.left = `${mouseX}px`;
+      target.style.top = `${mouseY}px`;
+      target.style.opacity = "1";
+
+      frame = null;
+    });
+  });
+
+  document.addEventListener("mouseleave", () => {
+    target.style.opacity = "0";
+  });
+
+  document.addEventListener("mouseenter", () => {
+    target.style.opacity = "1";
+  });
+}
+
+
+/* =========================================
+   06. 버튼 및 페이지 이동 효과음
+========================================= */
+
+let audioContext = null;
+
+function playTone(frequency, startTime, duration, volume = 0.035) {
+  if (!audioContext) return;
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    startTime
+  );
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.exponentialRampToValueAtTime(
+    volume,
+    startTime + 0.015
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    startTime + duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+
+  oscillator.start(startTime);
+  oscillator.stop(startTime + duration + 0.02);
+}
+
+function playUiSound(isPageMove = false) {
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) return;
+
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const now = audioContext.currentTime;
+
+    if (isPageMove) {
+      playTone(440, now, 0.12, 0.025);
+      playTone(660, now + 0.09, 0.16, 0.025);
+    } else {
+      playTone(720, now, 0.07, 0.025);
+    }
+  } catch (error) {
+    console.log("Audio is unavailable.");
+  }
+}
+
+
+/* =========================================
+   07. 버튼 클릭 감지
+========================================= */
+
+document.addEventListener("click", event => {
+  const control = event.target.closest(
+    "button, a, .system-button, [role='button']"
+  );
+
+  if (!control) return;
+
+  const clickAction = control.getAttribute("onclick") || "";
+  const isPageMove = clickAction.includes("navigateTo");
+
+  playUiSound(isPageMove);
+});
+
+
+/* =========================================
+   08. 첫 화면 초기화
+========================================= */
+
+function initializeArchive() {
+  const pages = document.querySelectorAll(".page");
+
+  if (!document.querySelector(".page.active")) {
+    const home = document.getElementById("page-home");
+
+    if (home) {
+      home.classList.add("active");
+    }
+  }
+
+  createParticleAnimation();
+  createParticles();
+  setupMouseTarget();
+
+  showLoading();
+
+  setTimeout(() => {
+    hideLoading();
+  }, 1500);
+}
+
+
+/* =========================================
+   09. 실행
+========================================= */
+
+initializeArchive();
+
+</script>
+
+
+</body>
+</html>
